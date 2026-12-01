@@ -71,6 +71,22 @@
   .plate-item h3 { font:500 18px/26px var(--font-sans); letter-spacing:-0.01em; }
   .plate-item p { margin-top:var(--space-2); font-size:15px; line-height:24px; color:var(--ink-muted); max-width:34ch; }
 
+  /* Integrations */
+  .int-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--space-3); margin-top:var(--space-12); }
+  .int-grid > .up-reveal { display:flex; }
+  .int-tile { flex:1; display:flex; align-items:center; gap:var(--space-3); height:68px; padding:0 var(--space-4); border-radius:var(--radius-md); transition:transform 300ms cubic-bezier(.2,.7,.2,1), box-shadow 300ms; }
+  .int-tile:hover { transform:translateY(-2px); box-shadow:var(--shadow-float); }
+  .int-tile img { width:28px; height:28px; object-fit:contain; flex:none; filter:grayscale(1); opacity:.72; transition:filter 300ms, opacity 300ms; }
+  .int-tile:hover img { filter:none; opacity:1; }
+  .int-tile img.wide { width:60px; height:16px; }
+  .int-tile img.zoom { transform:scale(1.75); }
+  .int-tile img.zoom-s { transform:scale(1.35); }
+  [data-theme="dark"] .int-tile img.inv { filter:grayscale(1) invert(1); }
+  [data-theme="dark"] .int-tile:hover img.inv { filter:invert(1); }
+  .int-tile span { font:500 14px/20px var(--font-sans); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .int-note { margin-top:var(--space-8); font-size:14px; line-height:22px; color:var(--ink-subtle); text-align:center; }
+  @media (prefers-reduced-motion: reduce) { .int-tile, .int-tile img { transition:none; } .int-tile:hover { transform:none; } }
+
   /* About */
   .about { display:grid; grid-template-columns:5fr 6fr; gap:var(--space-16); align-items:stretch; }
   .about-art { position:relative; min-height:560px; border-radius:var(--radius-lg); overflow:hidden; }
@@ -132,6 +148,7 @@
     .plate-item:nth-child(2n) { padding-left:var(--space-6); border-left:1px solid var(--hairline); }
     .faq { grid-template-columns:1fr; gap:var(--space-8); }
     .faq-head { position:static; }
+    .int-grid { grid-template-columns:repeat(4, 1fr); }
   }
   @media (max-width: 860px) {
     .wrap { padding:0 var(--space-4); }
@@ -161,6 +178,8 @@
     .lede { font-size:17px; line-height:27px; }
     .split { gap:var(--space-6); }
     .plate { grid-template-columns:1fr; }
+    .int-grid { grid-template-columns:1fr 1fr; }
+    .int-tile span { white-space:normal; line-height:18px; }
     .plate-item, .plate-item:nth-child(2n), .plate-item:not(:nth-child(3n+1)) { padding:var(--space-6) 0; border-left:0; }
     .partner-panel { margin:var(--space-4); padding:var(--space-6); }
     .local-art { height:280px; }
@@ -287,6 +306,41 @@
     ));
   }
 
+  function Integrations() {
+    var tools = [
+      ['Gmail', 'assets/integrations/gmail.svg'],
+      ['Outlook', 'assets/integrations/outlook.svg'],
+      ['Google Calendar', 'assets/integrations/google-calendar.svg'],
+      ['Microsoft 365', 'assets/integrations/microsoft.svg'],
+      ['Slack', 'assets/integrations/slack.svg', 'zoom'],
+      ['HubSpot', 'assets/integrations/hubspot.svg'],
+      ['Salesforce', 'assets/integrations/salesforce.svg'],
+      ['HighLevel', 'assets/integrations/highlevel.svg', 'zoom-s'],
+      ['Notion', 'assets/integrations/notion.svg', 'inv'],
+      ['Airtable', 'assets/integrations/airtable.svg', 'inv'],
+      ['Calendly', 'assets/integrations/calendly.svg'],
+      ['Dropbox', 'assets/integrations/dropbox.svg', 'zoom'],
+      ['SharePoint', 'assets/integrations/sharepoint.svg'],
+      ['LinkedIn', 'assets/integrations/linkedin.svg'],
+      ['Jobber', 'assets/integrations/jobber.svg', 'wide inv'],
+      ['Wealthbox', 'assets/integrations/wealthbox.svg'],
+      ['Granola', 'assets/integrations/granola.svg'],
+      ['Claude', 'assets/integrations/claude.svg'],
+      ['OpenAI', 'assets/integrations/openai.svg', 'inv'],
+      ['PDFs and docs', 'assets/integrations/pdf.svg']
+    ];
+    return h('section', { id: 'integrations' }, h('div', { className: 'wrap' },
+      h(R, { className: 'split' },
+        h('h2', { className: 'h1' }, 'Works with the tools you already run on.'),
+        h('p', { className: 'lede' }, 'We build on top of your stack instead of replacing it. Your team keeps the apps they know; the busywork between them disappears.')),
+      h('div', { className: 'int-grid' }, tools.map(function (t, i) {
+        return h(R, { key: t[0], delay: (i % 5) + Math.floor(i / 5) },
+          h('div', { className: 'int-tile up-glass' }, h('img', { src: t[1], alt: '', className: t[2] || undefined, loading: 'lazy' }), h('span', null, t[0])));
+      })),
+      h(R, { variant: 'fade' }, h('p', { className: 'int-note' }, 'Don’t see yours? If it has an API or a reliable export, we can usually connect it.'))
+    ));
+  }
+
   function About() {
     var principles = [
       ['Plain English, always', 'No jargon in the room or in the report. If we can’t explain it simply, we don’t build it.'],
@@ -400,7 +454,7 @@
   }
 
   ReactDOM.createRoot(document.getElementById('root')).render(
-    h('div', { className: 'up-root' }, h(Nav), h(Hero), h(Strip), h(Approach), h(Plate), h(About), h(Pricing), h(LocalData), h(Partnership), h(Faq), h(Contact), h(Footer)));
+    h('div', { className: 'up-root' }, h(Nav), h(Hero), h(Strip), h(Approach), h(Plate), h(Integrations), h(About), h(Pricing), h(LocalData), h(Partnership), h(Faq), h(Contact), h(Footer)));
 </script>
 </body>
 </html>

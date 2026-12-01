@@ -8,32 +8,81 @@
 <link rel="stylesheet" href="bundle.css">
 <style>
   html, body { margin:0; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior:smooth; } }
+  html { scroll-padding-top:96px; }
   body { background:var(--canvas); color:var(--ink); font-family:var(--font-sans); -webkit-font-smoothing:antialiased; }
   * { box-sizing:border-box; }
   h1, h2, h3, p { margin:0; }
   .wrap { max-width:1120px; margin:0 auto; padding:0 var(--space-16); box-sizing:content-box; }
 
+  /* Nav: pinned, so it travels with the reader */
+  .site-nav { position:fixed; top:var(--space-4); left:0; right:0; z-index:50; }
+  .site-nav .up-nav { transition:box-shadow 400ms; }
+  .site-nav.is-scrolled .up-nav { box-shadow:var(--shadow-float); }
+
   /* Hero */
-  .hero { position:relative; height:980px; }
-  .hero > .up-dither { position:absolute; inset:0; }
-  .hero::after { content:""; position:absolute; left:0; right:0; bottom:0; height:96px; z-index:1; pointer-events:none; background:linear-gradient(180deg, transparent, var(--canvas)); }
-  .hero-nav { position:absolute; top:var(--space-4); left:0; right:0; z-index:5; }
-  .hero-copy { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; padding:176px var(--space-16) 0; }
+  .hero { position:relative; height:980px; overflow:hidden; }
+  .hero > .up-dither { position:absolute; inset:0; transform:translate3d(0, calc(var(--hero-p, 0) * 140px), 0); }
+  .hero::after { content:""; position:absolute; left:0; right:0; bottom:0; height:160px; z-index:1; pointer-events:none; background:linear-gradient(180deg, transparent, var(--canvas)); }
+  .hero-copy { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; padding:176px var(--space-16) 0;
+    transform:translate3d(0, calc(var(--hero-p, 0) * -70px), 0); opacity:calc(1 - var(--hero-p, 0) * 1.4); }
   .hero h1 { font:400 104px/.96 var(--font-serif); letter-spacing:-0.025em; color:var(--ink); } .hero h1 span { display:block; white-space:nowrap; }
   .hero p { margin:var(--space-8) auto 0; font-size:18px; line-height:29px; color:var(--ink-muted); max-width:46ch; text-wrap:balance; }
   .actions { display:flex; gap:var(--space-3); margin-top:var(--space-12); flex-wrap:wrap; }
   .hero .actions { justify-content:center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-in { opacity:0; transform:translateY(22px); animation:hero-in 1100ms cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(120ms + var(--d, 0) * 110ms); }
+    .hero > .up-dither { animation:land-in 1800ms ease-out both; }
+  }
+  @keyframes hero-in { to { opacity:1; transform:none; } }
+  @keyframes land-in { from { opacity:0; } to { opacity:1; } }
 
-  /* Sections */
-  section { padding:var(--space-24) 0; }
+  /* Workflow strip */
+  .strip { border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); display:flex; align-items:center; gap:var(--space-8); overflow:hidden; }
+  .strip-lead { flex:none; font:500 14px/20px var(--font-sans); color:var(--ink); padding:var(--space-6) 0; }
+  .strip-track { flex:1; overflow:hidden; padding:var(--space-6) 0; -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .strip-run { display:flex; gap:var(--space-8); width:max-content; animation:strip 48s linear infinite; }
+  .strip:hover .strip-run { animation-play-state:paused; }
+  .strip-item { display:inline-flex; align-items:center; gap:var(--space-2); font:400 15px/20px var(--font-sans); color:var(--ink-muted); white-space:nowrap; }
+  .strip-item .up-icon { width:16px; height:16px; color:var(--ink-subtle); }
+  @keyframes strip { to { transform:translateX(calc(-50% - var(--space-4))); } }
+  @media (prefers-reduced-motion: reduce) { .strip-run { animation:none; flex-wrap:wrap; width:auto; row-gap:var(--space-3); } .strip-item[aria-hidden] { display:none; } }
+
+  /* Sections and bands: a band eases from canvas to raised paper and back, so sections hand over without hard edges */
+  section { padding:var(--space-24) 0; position:relative; }
+  .band { background:linear-gradient(180deg, var(--canvas) 0, var(--canvas-raised) 160px, var(--canvas-raised) calc(100% - 160px), var(--canvas) 100%); }
   .split { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-16); align-items:end; }
   .h1 { font:400 44px/1.1 var(--font-serif); letter-spacing:-0.015em; text-wrap:balance; }
+  .h-xl { font:400 64px/1.02 var(--font-serif); letter-spacing:-0.02em; text-wrap:balance; }
   .lede { font-size:19px; line-height:30px; color:var(--ink-muted); max-width:52ch; }
   .lede + .lede { margin-top:var(--space-4); }
   .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--space-6); margin-top:var(--space-12); }
   .grid-4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--space-4); margin-top:var(--space-12); align-items:stretch; }
+  .grid-3 > .up-reveal, .grid-4 > .up-reveal { display:flex; }
+  .grid-3 > .up-reveal > *, .grid-4 > .up-reveal > * { flex:1; }
   .art { height:100%; }
-  .center { text-align:center; display:flex; flex-direction:column; align-items:center; gap:var(--space-6); }
+
+  /* What we take off your plate */
+  .plate { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:var(--space-16); border-top:1px solid var(--hairline); }
+  .plate-item { padding:var(--space-8) var(--space-8) var(--space-12) 0; border-bottom:1px solid var(--hairline); }
+  .plate-item:not(:nth-child(3n+1)) { padding-left:var(--space-8); border-left:1px solid var(--hairline); }
+  .plate-icon { width:44px; height:44px; border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; margin-bottom:var(--space-6); }
+  .plate-icon .up-icon { width:20px; height:20px; }
+  .plate-item h3 { font:500 18px/26px var(--font-sans); letter-spacing:-0.01em; }
+  .plate-item p { margin-top:var(--space-2); font-size:15px; line-height:24px; color:var(--ink-muted); max-width:34ch; }
+
+  /* About */
+  .about { display:grid; grid-template-columns:5fr 6fr; gap:var(--space-16); align-items:stretch; }
+  .about-art { position:relative; min-height:560px; border-radius:var(--radius-lg); overflow:hidden; }
+  .about-art > .up-dither { position:absolute; inset:0; }
+  .about-body .lede:first-of-type { margin-top:var(--space-8); }
+  .principles { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-8) var(--space-6); margin-top:var(--space-12); padding-top:var(--space-8); border-top:1px solid var(--hairline); }
+  .principle h3 { font:500 16px/22px var(--font-sans); display:flex; gap:var(--space-2); align-items:center; }
+  .principle h3 .up-icon { width:16px; height:16px; color:var(--spruce); }
+  .principle p { margin-top:var(--space-2); font-size:14px; line-height:22px; color:var(--ink-muted); }
+
+  /* Pricing */
+  .price-note { margin-top:var(--space-8); font-size:14px; line-height:22px; color:var(--ink-subtle); text-align:center; }
 
   /* Partnership */
   .partner { position:relative; border-radius:var(--radius-xl); overflow:hidden; min-height:520px; }
@@ -49,6 +98,11 @@
   .facts { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-8) var(--space-6); margin-top:var(--space-12); }
   .fact h3 { font:500 16px/22px var(--font-sans); }
   .fact p { margin-top:var(--space-2); font-size:14px; line-height:22px; color:var(--ink-muted); }
+
+  /* FAQ */
+  .faq { display:grid; grid-template-columns:4fr 7fr; gap:var(--space-16); align-items:start; }
+  .faq-head { position:sticky; top:120px; }
+  .faq-head .lede { margin-top:var(--space-6); }
 
   /* Contact */
   .contact { position:relative; border-radius:var(--radius-xl); overflow:hidden; }
@@ -72,12 +126,21 @@
   .legal { margin-top:var(--space-12); font-size:13px; line-height:18px; color:var(--ink-subtle); display:flex; justify-content:space-between; }
 
   @media (max-width: 1240px) { .hero h1 { font-size:92px; } }
+  @media (max-width: 1000px) {
+    .plate { grid-template-columns:1fr 1fr; }
+    .plate-item, .plate-item:not(:nth-child(3n+1)) { padding:var(--space-8) var(--space-6) var(--space-8) 0; border-left:0; }
+    .plate-item:nth-child(2n) { padding-left:var(--space-6); border-left:1px solid var(--hairline); }
+    .faq { grid-template-columns:1fr; gap:var(--space-8); }
+    .faq-head { position:static; }
+  }
   @media (max-width: 860px) {
     .wrap { padding:0 var(--space-4); }
     .hero h1 { font-size:52px; }
-    .split, .local, .contact-inner, .grid-3, .grid-4, .facts { grid-template-columns:1fr; }
+    .split, .local, .about, .contact-inner, .grid-3, .grid-4, .facts, .principles { grid-template-columns:1fr; }
+    .about-art { min-height:260px; }
     .contact-inner { padding:var(--space-6); }
     .contact .h1 { font-size:44px; }
+    .h-xl { font-size:44px; }
     .foot, .legal { flex-direction:column; }
   }
   @media (max-width: 760px) {
@@ -91,10 +154,14 @@
     .hero .actions .up-btn { width:100%; justify-content:center; }
     .up-nav { padding-left:var(--space-4); }
     .up-nav-items, .up-nav-actions .up-btn-ghost { display:none; }
+    .strip-lead { display:none; }
     section { padding:var(--space-16) 0; }
     .h1 { font-size:34px; }
+    .h-xl { font-size:38px; }
     .lede { font-size:17px; line-height:27px; }
     .split { gap:var(--space-6); }
+    .plate { grid-template-columns:1fr; }
+    .plate-item, .plate-item:nth-child(2n), .plate-item:not(:nth-child(3n+1)) { padding:var(--space-6) 0; border-left:0; }
     .partner-panel { margin:var(--space-4); padding:var(--space-6); }
     .local-art { height:280px; }
     .contact .h1 { font-size:38px; }
@@ -117,71 +184,151 @@
 </script>
 <div id="root"></div>
 <script>
-  var U = window.Upstate, h = React.createElement;
+  var U = window.Upstate, h = React.createElement, R = U.Reveal;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var services = [
-    { label: 'Discovery session', description: 'A free call to map your operations and set goals.', icon: 'compass' },
-    { label: 'Automation audit', description: 'Find the workflows that pay back first.', icon: 'audit' },
-    { label: 'AI agents', description: 'Custom agents built, deployed and monitored.', icon: 'agent' },
-    { label: 'Ongoing care', description: 'Maintenance, tuning and model updates.', icon: 'refresh' }
+    { label: 'Discovery session', description: 'A free call to map your operations and set goals.', icon: 'compass', href: '#pricing' },
+    { label: 'Automation audit', description: 'Find the workflows that pay back first.', icon: 'audit', href: '#pricing' },
+    { label: 'AI agents', description: 'Custom agents built, deployed and monitored.', icon: 'agent', href: '#services' },
+    { label: 'Ongoing care', description: 'Maintenance, tuning and model updates.', icon: 'refresh', href: '#pricing' }
   ];
 
+  function Nav() {
+    var st = React.useState(false), scrolled = st[0], set = st[1];
+    React.useEffect(function () {
+      function on() { set(window.scrollY > 24); }
+      on(); window.addEventListener('scroll', on, { passive: true });
+      return function () { window.removeEventListener('scroll', on); };
+    }, []);
+    return h('div', { className: 'site-nav' + (scrolled ? ' is-scrolled' : '') }, h('div', { className: 'wrap' },
+      h(U.NavBar, {
+        items: [
+          { label: 'Services', menu: services, menuOffset: 96 },
+          { label: 'About', href: '#about' },
+          { label: 'Pricing', href: '#pricing' },
+          { label: 'FAQ', href: '#faq' }
+        ],
+        extra: h(U.ThemeToggle, { bare: true }),
+        secondary: { label: 'Contact', href: '#contact' },
+        cta: { label: 'Book a call', href: '#contact' }
+      })));
+  }
+
   function Hero() {
-    return h('header', { className: 'hero' },
-      h(U.DitherField, { motif: 'valley', glyphs: 'etch', cell: 7, speed: 0.4, label: 'A valley drawn in characters: mountains and pine trees framing open sky over a lake' }),
-      h('div', { className: 'hero-nav' }, h('div', { className: 'wrap' },
-        h(U.NavBar, {
-          items: [
-            { label: 'Services', menu: services, menuOffset: 96 },
-            { label: 'How we work', href: '#how' },
-            { label: 'About', href: '#about' },
-            { label: 'Insights', href: '#' }
-          ],
-          extra: h(U.ThemeToggle, { bare: true }),
-          secondary: { label: 'Contact', href: '#contact' },
-          cta: { label: 'Book a call', href: '#contact' }
-        }))),
+    var ref = React.useRef(null);
+    React.useEffect(function () {
+      if (reduceMotion) return;
+      var raf = 0;
+      function frame() {
+        raf = 0;
+        var el = ref.current; if (!el) return;
+        var p = Math.max(0, Math.min(1, window.scrollY / el.offsetHeight));
+        el.style.setProperty('--hero-p', p.toFixed(4));
+      }
+      function on() { if (!raf) raf = requestAnimationFrame(frame); }
+      window.addEventListener('scroll', on, { passive: true });
+      return function () { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+    }, []);
+    return h('header', { className: 'hero', ref: ref },
+      h(U.DitherField, { motif: 'valley', glyphs: 'etch', cell: 6, speed: 0.4, label: 'A valley drawn in characters: mountains and pine trees framing open sky over a lake' }),
       h('div', { className: 'hero-copy' },
-        h('h1', null, h('span', null, 'More capacity.'), h('span', null, 'Less busywork.')),
-        h('p', null, 'We find the work that slows your team down and build AI systems that take it off their plate, with tools chosen for your business and not for a vendor’s.'),
-        h('div', { className: 'actions' },
+        h('h1', null, h('span', { className: 'hero-in', style: { '--d': 0 } }, 'More capacity.'), h('span', { className: 'hero-in', style: { '--d': 1 } }, 'Less busywork.')),
+        h('p', { className: 'hero-in', style: { '--d': 2 } }, 'We find the work that slows your team down and build AI systems that take it off their plate, with tools chosen for your business and not for a vendor’s.'),
+        h('div', { className: 'actions hero-in', style: { '--d': 3 } },
           h(U.Button, { size: 'lg', icon: 'arrow-up-right', href: '#contact' }, 'Book a discovery session'),
-          h(U.Button, { size: 'lg', variant: 'glass', href: '#how' }, 'See how the audit works')))
+          h(U.Button, { size: 'lg', variant: 'glass', href: '#pricing' }, 'See how the audit works')))
     );
   }
 
-  function Positioning() {
+  function Strip() {
+    var items = [['receipt', 'Quotes and proposals'], ['calendar', 'Scheduling'], ['file', 'Invoices and follow-ups'], ['inbox', 'Inbox triage'],
+                 ['people', 'Customer intake'], ['chart', 'Weekly reporting'], ['clock', 'Timesheets'], ['book', 'Knowledge and SOPs']];
+    var run = items.concat(items).map(function (it, i) {
+      return h('span', { key: i, className: 'strip-item', 'aria-hidden': i >= items.length ? 'true' : undefined }, h(U.Icon, { name: it[0] }), it[1]);
+    });
+    return h('div', { className: 'wrap' }, h(R, { variant: 'fade' }, h('div', { className: 'strip' },
+      h('span', { className: 'strip-lead' }, 'What we automate'),
+      h('div', { className: 'strip-track' }, h('div', { className: 'strip-run' }, run)))));
+  }
+
+  function Approach() {
     function art(m, g, t) { return h(U.DitherField, { className: 'art', motif: m, glyphs: g, tone: t, cell: 9, speed: 0.5 }); }
-    return h('section', { id: 'about' }, h('div', { className: 'wrap' },
-      h('div', { className: 'split' },
+    return h('section', { id: 'approach' }, h('div', { className: 'wrap' },
+      h(R, { className: 'split' },
         h('h2', { className: 'h1' }, 'Most AI advice is generic. Your business isn’t.'),
-        h('div', null,
-          h('p', { className: 'lede' }, 'It usually comes from people who know the technology but not the business. We start with your operations, your margins and your team’s week, then choose the technology that fits.'))),
+        h('p', { className: 'lede' }, 'It usually comes from people who know the technology but not the business. We start with your operations, your margins and your team’s week, then choose the technology that fits.')),
       h('div', { className: 'grid-3' },
-        h(U.GlassCard, { title: 'Independent by design', art: art('signal', 'ascii') }, 'We recommend the right tools for your business and earn nothing from the vendors we suggest.'),
-        h(U.GlassCard, { title: 'Built around ROI', art: art('rise', 'dots', 'spruce') }, 'Every workflow we automate is chosen for the hours and revenue it returns, and measured after launch.'),
-        h(U.GlassCard, { title: 'Made to grow with you', art: art('ridge', 'scan') }, 'Custom systems that scale as you add people, locations and services, without starting over.'))
+        h(R, { delay: 0 }, h(U.GlassCard, { title: 'Independent by design', art: art('signal', 'ascii') }, 'We recommend the right tools for your business and earn nothing from the vendors we suggest.')),
+        h(R, { delay: 1 }, h(U.GlassCard, { title: 'Built around ROI', art: art('rise', 'dots', 'spruce') }, 'Every workflow we automate is chosen for the hours and revenue it returns, and measured after launch.')),
+        h(R, { delay: 2 }, h(U.GlassCard, { title: 'Made to grow with you', art: art('ridge', 'scan') }, 'Custom systems that scale as you add people, locations and services, without starting over.')))
     ));
   }
 
-  function HowWeWork() {
-    return h('section', { id: 'how' }, h('div', { className: 'wrap' },
-      h('div', { className: 'split' },
+  function Plate() {
+    var items = [
+      ['receipt', 'Quotes out the same day', 'Quotes and proposals drafted from a call note or a web form, priced from your own rates and ready for you to approve.'],
+      ['calendar', 'Scheduling without the back-and-forth', 'Bookings, reschedules and reminders handled in your calendar, in your tone, without a single “does Tuesday work?”'],
+      ['file', 'Invoices that chase themselves', 'Invoices raised the moment a job closes, then polite follow-ups until they’re paid.'],
+      ['inbox', 'An inbox sorted before you open it', 'Messages triaged, routed and drafted, so the urgent ones reach the right person first.'],
+      ['people', 'Intake that fills your systems', 'New enquiries captured once and written straight to your CRM, job board or spreadsheet.'],
+      ['chart', 'Reports that write themselves', 'The week’s numbers pulled together and explained in plain English, every Monday morning.']
+    ];
+    return h('section', { id: 'services', className: 'band' }, h('div', { className: 'wrap' },
+      h(R, { className: 'split' },
+        h('h2', { className: 'h1' }, 'The work nobody hired you to do.'),
+        h('p', { className: 'lede' }, 'Every business has the same quiet drains on its week. These are the ones we take off owners’ plates most often, and usually the first to pay back.')),
+      h('div', { className: 'plate' }, items.map(function (it, i) {
+        return h(R, { key: it[1], delay: i % 3, className: 'plate-item' },
+          h('div', { className: 'plate-icon up-glass' }, h(U.Icon, { name: it[0] })),
+          h('h3', null, it[1]),
+          h('p', null, it[2]));
+      }))
+    ));
+  }
+
+  function About() {
+    var principles = [
+      ['Plain English, always', 'No jargon in the room or in the report. If we can’t explain it simply, we don’t build it.'],
+      ['Measured in hours and dollars', 'Every system has a number attached before we start, and we check it after launch.'],
+      ['Yours to keep', 'You own what we build. It’s documented and runs without us.'],
+      ['Honest about “not yet”', 'Sometimes the right answer is to wait, or to fix the process first. We’ll say so.']
+    ];
+    return h('section', { id: 'about' }, h('div', { className: 'wrap' },
+      h('div', { className: 'about' },
+        h(R, { variant: 'scale', className: 'about-art' }, h(U.DitherField, { motif: 'ridge', horizon: 0.12, glyphs: 'ascii', cell: 8, speed: 0.4, soften: true })),
+        h('div', { className: 'about-body' },
+          h(R, null,
+            h('h2', { className: 'h-xl' }, 'Operators first. Technologists second.'),
+            h('p', { className: 'lede' }, 'Upstate is an independent AI consultancy for owner-led businesses. We spend our first hours with you learning how the work actually moves: who touches it, where it waits and what it costs. Only then do we pick the tools.'),
+            h('p', { className: 'lede' }, 'We don’t resell software and we don’t take referral fees, so the recommendation is the one that’s right for you. That includes the times the answer is “don’t automate this yet.”')),
+          h('div', { className: 'principles' }, principles.map(function (p, i) {
+            return h(R, { key: p[0], delay: i, className: 'principle' }, h('h3', null, h(U.Icon, { name: 'check' }), p[0]), h('p', null, p[1]));
+          }))))
+    ));
+  }
+
+  function Pricing() {
+    var offers = [
+      { name: 'Discovery session', price: 'Free', summary: 'Map your operations and define clear objectives.', cta: { label: 'Book a call', href: '#contact' }, features: ['A working session, not a pitch', 'Your biggest time sinks, named', 'A plain-English next step'] },
+      { featured: true, accent: 'spruce', name: 'Automation audit', price: '$1,500', qualifier: 'starting at', summary: 'Find the high-impact workflows to automate first.', cta: { label: 'Start an audit', href: '#contact' }, note: 'Money back if we find no actionable savings.', features: ['Workflow and tool review', 'Savings estimate per workflow', 'Prioritised implementation plan'] },
+      { name: 'Implementation', price: 'Scoped', qualifier: 'to your audit', summary: 'Custom AI agents that run those workflows for you.', cta: { label: 'Talk scope', href: '#contact' }, features: ['Bespoke agents and automations', 'On-premise option for sensitive data', 'Monitoring and support'] },
+      { name: 'Ongoing care', price: 'Monthly', qualifier: 'retainer', summary: 'Keep everything fast, current and paying back.', cta: { label: 'Ask about care', href: '#contact' }, features: ['Maintenance and fixes', 'Performance tuning', 'Regular model updates'] }
+    ];
+    return h('section', { id: 'pricing', className: 'band' }, h('div', { className: 'wrap' },
+      h(R, { className: 'split' },
         h('h2', { className: 'h1' }, 'Start small. Grow when it pays.'),
         h('p', { className: 'lede' }, 'Every engagement starts with a free conversation. You only move forward when the numbers make sense.')),
-      h('div', { className: 'grid-4' },
-        h(U.OfferCard, { name: 'Discovery session', price: 'Free', summary: 'Map your operations and define clear objectives.', cta: { label: 'Book a call', href: '#contact' }, features: ['A working session, not a pitch', 'Your biggest time sinks, named', 'A plain-English next step'] }),
-        h(U.OfferCard, { featured: true, accent: 'spruce', name: 'Automation audit', price: '$1,500', qualifier: 'starting at', summary: 'Find the high-impact workflows to automate first.', cta: { label: 'Start an audit', href: '#contact' }, note: 'Money back if we find no actionable savings.', features: ['Workflow and tool review', 'Savings estimate per workflow', 'Prioritised implementation plan'] }),
-        h(U.OfferCard, { name: 'Implementation', price: 'Scoped', qualifier: 'to your audit', summary: 'Custom AI agents that run those workflows for you.', cta: { label: 'Talk scope', href: '#contact' }, features: ['Bespoke agents and automations', 'On-premise option for sensitive data', 'Monitoring and support'] }),
-        h(U.OfferCard, { name: 'Ongoing care', price: 'Monthly', qualifier: 'retainer', summary: 'Keep everything fast, current and paying back.', cta: { label: 'Ask about care', href: '#contact' }, features: ['Maintenance and fixes', 'Performance tuning', 'Regular model updates'] }))
+      h('div', { className: 'grid-4' }, offers.map(function (o, i) { return h(R, { key: o.name, delay: i }, h(U.OfferCard, o)); })),
+      h(R, { variant: 'fade', delay: 2 }, h('p', { className: 'price-note' }, 'Every stage is priced in writing before work starts, and you can stop after any of them.'))
     ));
   }
 
   function LocalData() {
     return h('section', null, h('div', { className: 'wrap' },
       h('div', { className: 'local' },
-        h('div', { className: 'local-art' }, h(U.DitherField, { motif: 'shield', glyphs: 'hex', tone: 'terracotta', cell: 11, speed: 0.8, soften: true, label: 'A shield with a padlock inside, drawn in glowing hex characters' })),
-        h('div', null,
+        h(R, { variant: 'scale', className: 'local-art' }, h(U.DitherField, { motif: 'shield', glyphs: 'hex', tone: 'terracotta', cell: 11, speed: 0.8, soften: true, label: 'A shield with a padlock inside, drawn in glowing hex characters' })),
+        h(R, { delay: 1 },
           h('h2', { className: 'h1' }, 'Your data stays in the building.'),
           h('p', { className: 'lede', style: { marginTop: 'var(--space-8)' } }, 'For sensitive operations we run models on local, on-premise infrastructure you own, so client records and financials never leave your control.'),
           h('div', { className: 'facts' },
@@ -194,7 +341,7 @@
 
   function Partnership() {
     return h('section', null, h('div', { className: 'wrap' },
-      h('div', { className: 'partner' },
+      h(R, { variant: 'scale', className: 'partner' },
         h(U.DitherField, { motif: 'drift', glyphs: 'dots', cell: 12, speed: 0.6, soften: true }),
         h('div', { className: 'partner-panel up-glass-strong' },
           h('h2', { className: 'h1' }, 'Partners, not a platform.'),
@@ -206,9 +353,27 @@
     ));
   }
 
+  function Faq() {
+    var items = [
+      { q: 'Do we need anyone technical on staff?', a: 'No. We build, deploy and look after the systems, and show your team how to use them. If you already have an IT partner, we work alongside them.' },
+      { q: 'What if the audit finds nothing worth automating?', a: 'You get your money back. The audit exists to find savings; if it can’t, you shouldn’t pay for it.' },
+      { q: 'Which AI tools do you use?', a: 'Whatever fits your business. We’re independent, so we recommend from the whole market and earn nothing from the vendors we suggest.' },
+      { q: 'Where does our data go?', a: 'Sensitive work can run entirely on hardware you own. For everything else we name every hosted tool up front, and you approve it before it touches your data.' },
+      { q: 'How long until something is running?', a: 'You get a timeline in the audit, before you commit to building anything. We always start with the workflow that pays back first.' },
+      { q: 'What happens if we stop working together?', a: 'You keep everything. Systems are built on open, portable tools and documented, so they keep running without us.' }
+    ];
+    return h('section', { id: 'faq', className: 'band' }, h('div', { className: 'wrap' },
+      h('div', { className: 'faq' },
+        h(R, { className: 'faq-head' },
+          h('h2', { className: 'h1' }, 'Questions owners ask us.'),
+          h('p', { className: 'lede' }, 'Something else on your mind? Bring it to the discovery call; there’s no pitch, just answers.')),
+        h(R, { delay: 1 }, h(U.Accordion, { items: items })))
+    ));
+  }
+
   function Contact() {
     return h('section', { id: 'contact' }, h('div', { className: 'wrap' },
-      h('div', { className: 'contact' },
+      h(R, { variant: 'scale', className: 'contact' },
         h(U.DitherField, { motif: 'ridge', horizon: 0.28, glyphs: 'scan', cell: 8, speed: 0.5, soften: true }),
         h('div', { className: 'contact-inner' },
           h('div', { className: 'contact-copy' },
@@ -223,19 +388,19 @@
   }
 
   function Footer() {
-    function col(title, links) { return h('div', null, h('h3', null, title), links.map(function (l) { return h('a', { key: l, href: '#' }, l); })); }
+    function col(title, links) { return h('div', null, h('h3', null, title), links.map(function (l) { return h('a', { key: l[0], href: l[1] }, l[0]); })); }
     return h('footer', null, h('div', { className: 'wrap' },
       h('div', { className: 'foot' },
         h('div', null, h('div', { className: 'foot-brand' }, 'Upstate'), h('p', null, 'Independent AI consulting for owner-led businesses.')),
         h('div', { className: 'foot-links' },
-          col('Services', ['Discovery session', 'Automation audit', 'AI agents', 'Ongoing care']),
-          col('Company', ['About', 'How we work', 'Insights', 'Contact']))),
-      h('div', { className: 'legal' }, h('span', null, '© 2026 AI Upstate Partners'), h('span', null, 'Privacy  ·  Terms'))
+          col('Services', [['What we automate', '#services'], ['Automation audit', '#pricing'], ['Implementation', '#pricing'], ['Ongoing care', '#pricing']]),
+          col('Company', [['About', '#about'], ['Pricing', '#pricing'], ['FAQ', '#faq'], ['Contact', '#contact']]))),
+      h('div', { className: 'legal' }, h('span', null, '© 2026 AI Upstate Partners'), h('span', null, 'Privacy  ·  Terms'))
     ));
   }
 
   ReactDOM.createRoot(document.getElementById('root')).render(
-    h('div', { className: 'up-root' }, h(Hero), h(Positioning), h(HowWeWork), h(LocalData), h(Partnership), h(Contact), h(Footer)));
+    h('div', { className: 'up-root' }, h(Nav), h(Hero), h(Strip), h(Approach), h(Plate), h(About), h(Pricing), h(LocalData), h(Partnership), h(Faq), h(Contact), h(Footer)));
 </script>
 </body>
 </html>

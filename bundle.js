@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Upstate","components":[{"name":"DitherField"},{"name":"Button"},{"name":"NavBar"},{"name":"Menu"},{"name":"GlassCard"},{"name":"OfferCard"},{"name":"SegmentedControl"},{"name":"TextField"},{"name":"ThemeToggle"},{"name":"SoftLight"},{"name":"HoursBack"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Upstate","components":[{"name":"DitherField"},{"name":"Button"},{"name":"NavBar"},{"name":"Menu"},{"name":"GlassCard"},{"name":"OfferCard"},{"name":"SegmentedControl"},{"name":"TextField"},{"name":"ThemeToggle"},{"name":"SoftLight"},{"name":"HoursBack"},{"name":"Reveal"},{"name":"Accordion"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -23,7 +23,13 @@
     'book': 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 19a2 2 0 012-2h13',
     'mail': 'M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zM3.5 7l8.5 6 8.5-6',
     'sun': 'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4',
-    'moon': 'M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z'
+    'moon': 'M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z',
+    'calendar': 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
+    'receipt': 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M9 16h3',
+    'inbox': 'M4 13l2.5-8h11L20 13M4 13v6h16v-6M4 13h5l1 2h4l1-2h5',
+    'clock': 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+    'file': 'M7 3h7l5 5v13H7V3zM14 3v5h5M10 13h6M10 17h4',
+    'plus': 'M12 5v14M5 12h14'
   };
   function Icon(p) {
     var d = PATHS[p.name] || '';
@@ -139,19 +145,26 @@
   }
   function fbm(x, y) { var sum = 0, amp = 0.5, f = 1; for (var i = 0; i < 4; i++) { sum += amp * vnoise(x * f, y * f); f *= 2.03; amp *= 0.5; } return sum / 0.9375; }
   function smooth(e0, e1, v) { v = clamp((v - e0) / (e1 - e0)); return v * v * (3 - 2 * v); }
+  /* peaks: [centre u, summit y, left slope, right slope]; flanks are concave, so summits read sharp */
   var VLAYERS = [
-    { k: 1, ink: 1, jag: 0.05, peaks: [[-0.76, 0.31, 0.8], [-0.98, 0.41, 0.6], [-0.58, 0.47, 0.95], [0.8, 0.38, 0.78], [0.63, 0.5, 0.98], [1.04, 0.45, 0.6]] },
-    { k: 2, ink: 0.72, jag: 0.035, peaks: [[-0.44, 0.58, 0.85], [0.47, 0.6, 0.85], [-0.27, 0.65, 0.75], [0.3, 0.66, 0.7]] },
-    { k: 3, ink: 0.45, jag: 0.02, peaks: [[-0.12, 0.69, 0.55], [0.13, 0.71, 0.6], [0.0, 0.73, 0.5]] }
+    { k: 1, ink: 1, jag: 0.055, snow: 0.47, peaks: [[-0.74, 0.25, 1.05, 0.95], [-0.92, 0.35, 0.8, 1.1], [-1.06, 0.31, 0.7, 0.9], [-0.57, 0.41, 1.2, 1.25],
+                                                   [0.78, 0.3, 1.0, 1.0], [0.93, 0.39, 1.1, 0.8], [0.63, 0.45, 1.25, 1.1], [1.07, 0.35, 0.9, 0.7]] },
+    { k: 2, ink: 0.7, jag: 0.04, snow: 0.6, peaks: [[-0.44, 0.56, 1.0, 1.1], [0.46, 0.58, 1.1, 1.0], [-0.28, 0.64, 0.9, 1.0], [0.3, 0.65, 1.0, 0.9]] },
+    { k: 3, ink: 0.42, jag: 0.025, snow: 0.72, peaks: [[-0.12, 0.68, 0.8, 0.9], [0.14, 0.7, 0.9, 0.8], [0.0, 0.72, 0.7, 0.7]] }
   ];
   var VCACHE = { a: 0, m: {} }, VTREES = null;
+  function ridged(x, y) { var n = 1 - Math.abs(2 * fbm(x, y) - 1); return n * n; }
   function vridge(L, u, hw) {
     var key = L.k + ':' + Math.round(u * 3000), hit = VCACHE.m[key];
     if (hit !== undefined) return hit;
     var r = 9;
-    for (var i = 0; i < L.peaks.length; i++) { var P = L.peaks[i], yy = P[1] + P[2] * Math.abs(u - P[0]); if (yy < r) r = yy; }
+    for (var i = 0; i < L.peaks.length; i++) {
+      var P = L.peaks[i], du = u - P[0], yy = P[1] + (du < 0 ? P[2] : P[3]) * Math.pow(Math.abs(du), 0.82);
+      if (yy < r) r = yy;
+    }
     var X = u * hw;
-    r += L.jag * ((fbm(X * 3.2 + L.k * 7, L.k) - 0.5) * 2 + 0.45 * (fbm(X * 16, L.k * 3) - 0.5) * 2);
+    /* crags: ridged noise makes notches and pinnacles rather than soft bumps */
+    r += L.jag * ((fbm(X * 3 + L.k * 7, L.k) - 0.5) * 1.6 - 0.9 * (ridged(X * 9 + L.k, L.k * 2) - 0.3) + 0.35 * (fbm(X * 28, L.k * 3) - 0.5));
     VCACHE.m[key] = r;
     return r;
   }
@@ -161,13 +174,17 @@
       if (y <= r) continue;
       var d = y - r, X = u * hw;
       var dr = vridge(L, u + 0.004, hw) - vridge(L, u - 0.004, hw);
-      var lit = dr < 0;
-      var across = X + (lit ? 1 : -1) * d * 0.9;
-      var g = 1 - Math.abs(2 * fbm(across * 24 + L.k * 5, d * 2.5) - 1); g = g * g * g * g;
-      var rock = fbm(X * 34 + L.k, y * 34);
-      var v = lit ? 0.04 + 0.62 * g + (rock > 0.66 ? 0.2 : 0) : 0.4 + 0.4 * g + 0.25 * rock;
-      v = Math.max(v, 0.92 * Math.exp(-d * 70));
-      v *= 0.14 + 0.86 * Math.exp(-d * 4.2);
+      var lit = dr < 0, steep = Math.min(1, Math.abs(dr) / 0.012);
+      /* gullies run down the fall line, tilted with the slope */
+      var across = X + (lit ? 1 : -1) * d * (0.6 + 0.6 * steep);
+      var g = ridged(across * 26 + L.k * 5, d * 2.2); g = g * g;
+      var rock = fbm(X * 40 + L.k, y * 40);
+      var snowy = y < L.snow + 0.04 * (fbm(X * 6, L.k) - 0.5);
+      var v;
+      if (snowy) v = lit ? 0.03 + 0.55 * g : 0.22 + 0.55 * g + 0.12 * rock;
+      else v = lit ? 0.1 + 0.5 * g + (rock > 0.6 ? 0.22 : 0) : 0.42 + 0.38 * g + 0.22 * rock;
+      v = Math.max(v, 0.95 * Math.exp(-d * 85));
+      v *= 0.12 + 0.88 * Math.exp(-d * 3.6);
       return v * L.ink;
     }
     return -1;
@@ -239,7 +256,7 @@
   }
 
   var RAMP = ' .·:-=+*#%@';
-  var ETCH = ' ..::oO08@';
+  var ETCH = ' .·:ooO08@';
   var HEX = ' .:0123456789ABCDEF';
   function hash(c, r, k) { var h = Math.sin(c * 12.9898 + r * 78.233 + k * 3.17) * 43758.5453; return h - Math.floor(h); }
   FIELDS.valley.layered = true;
@@ -315,7 +332,7 @@
       }
       function setFont(g) {
         if (glyphs === 'ascii' || glyphs === 'hex' || glyphs === 'etch') {
-          g.font = glyphs === 'etch' ? '500 ' + Math.round(cell * 1.1) + 'px "Geist Mono", monospace' : Math.round(cell * (glyphs === 'hex' ? 0.95 : 1.05)) + 'px "Geist Pixel", "Geist Mono", monospace';
+          g.font = glyphs === 'etch' ? '400 ' + Math.max(6, Math.round(cell * 1.12)) + 'px "Geist Mono", monospace' : Math.round(cell * (glyphs === 'hex' ? 0.95 : 1.05)) + 'px "Geist Pixel", "Geist Mono", monospace';
           g.textAlign = 'center'; g.textBaseline = 'middle';
         }
       }
@@ -712,7 +729,40 @@
         h('p', { className: 'up-hb-note' }, 'One email with your plan. No newsletter.')));
   }
 
+  /* ---------- Reveal: content that rises into place as it scrolls into view ---------- */
+  function Reveal(p) {
+    var ref = useRef(null), st = useState(false), shown = st[0], setShown = st[1];
+    useEffect(function () {
+      var el = ref.current;
+      if (!el) return;
+      if (!('IntersectionObserver' in window)) { setShown(true); return; }
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { setShown(true); io.disconnect(); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+      io.observe(el);
+      return function () { io.disconnect(); };
+    }, []);
+    var style = Object.assign({ '--up-i': p.delay || 0 }, p.style);
+    return h(p.as || 'div', { ref: ref, id: p.id, className: cx('up-reveal', p.variant && 'up-reveal-' + p.variant, shown && 'is-in', p.className), style: style }, p.children);
+  }
+
+  /* ---------- Accordion: one answer open at a time ---------- */
+  function Accordion(p) {
+    var items = p.items || [];
+    var st = useState(p.defaultOpen == null ? 0 : p.defaultOpen), open = st[0], setOpen = st[1];
+    var base = useRef('up-acc-' + (++fid)).current;
+    return h('div', { className: cx('up-root up-acc', p.className), style: p.style }, items.map(function (it, i) {
+      var on = open === i;
+      return h('div', { key: i, className: cx('up-acc-item', on && 'is-open') },
+        h('h3', { className: 'up-acc-h' },
+          h('button', { type: 'button', className: 'up-acc-q', 'aria-expanded': on ? 'true' : 'false', 'aria-controls': base + '-' + i, onClick: function () { setOpen(on ? -1 : i); } },
+            h('span', null, it.q), h(Icon, { name: 'plus' }))),
+        h('div', { id: base + '-' + i, className: 'up-acc-panel', role: 'region', 'aria-hidden': on ? undefined : 'true' },
+          h('div', { className: 'up-acc-inner' }, h('p', null, it.a))));
+    }));
+  }
+
   var C = window;
   C.Upstate = C.Upstate || {};
-  Object.assign(C.Upstate, { DitherField: DitherField, Button: Button, NavBar: NavBar, Menu: Menu, GlassCard: GlassCard, OfferCard: OfferCard, SegmentedControl: SegmentedControl, TextField: TextField, ThemeToggle: ThemeToggle, SoftLight: SoftLight, HoursBack: HoursBack, Icon: Icon });
+  Object.assign(C.Upstate, { DitherField: DitherField, Button: Button, NavBar: NavBar, Menu: Menu, GlassCard: GlassCard, OfferCard: OfferCard, SegmentedControl: SegmentedControl, TextField: TextField, ThemeToggle: ThemeToggle, SoftLight: SoftLight, HoursBack: HoursBack, Reveal: Reveal, Accordion: Accordion, Icon: Icon });
 })();

@@ -196,3 +196,28 @@
 .up-hb-done > .up-icon { width: 20px; height: 20px; margin-top: 2px; color: var(--spruce); flex: none; }
 .up-hb-done-title { margin: 0 0 var(--space-1); font: 500 16px/24px var(--font-sans); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .up-chip { transition: none; } }
+
+/* Reveal */
+.up-reveal { opacity: 0; transform: translateY(28px); transition: opacity 900ms cubic-bezier(.2,.7,.2,1), transform 900ms cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--up-i, 0) * 90ms); will-change: opacity, transform; }
+.up-reveal-fade { transform: none; }
+.up-reveal-scale { transform: translateY(16px) scale(.98); }
+.up-reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .up-reveal, .up-reveal-scale { opacity: 1; transform: none; transition: none; } }
+
+/* Accordion */
+.up-acc { border-top: 1px solid var(--hairline); }
+.up-acc-item { border-bottom: 1px solid var(--hairline); }
+.up-acc-h { margin: 0; }
+.up-acc-q {
+  appearance: none; border: 0; background: transparent; cursor: pointer; width: 100%; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-6);
+  padding: var(--space-6) 0; font: 500 18px/26px var(--font-sans); color: var(--ink);
+}
+.up-acc-q .up-icon { width: 20px; height: 20px; color: var(--ink-muted); transition: transform 300ms cubic-bezier(.2,.7,.2,1); }
+.up-acc-item.is-open .up-acc-q .up-icon { transform: rotate(45deg); color: var(--ink); }
+.up-acc-q:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+.up-acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 380ms cubic-bezier(.2,.7,.2,1); }
+.up-acc-item.is-open .up-acc-panel { grid-template-rows: 1fr; }
+.up-acc-inner { overflow: hidden; }
+.up-acc-inner p { margin: 0; padding: 0 var(--space-12) var(--space-6) 0; font: 400 16px/26px var(--font-sans); color: var(--ink-muted); max-width: 62ch; }
+@media (prefers-reduced-motion: reduce) { .up-acc-panel, .up-acc-q .up-icon { transition: none; } }

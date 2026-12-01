@@ -1,0 +1,97 @@
+/* Upstate — generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #f2f1ee;
+  --canvas-raised: #ffffff;
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(18, 19, 22, 0.08);
+  --glass-sheen: rgba(18, 19, 22, 0.05);
+  --hairline: rgba(18, 19, 22, 0.08);
+  --ink: #121316;
+  --ink-muted: #55575e;
+  --ink-subtle: #696b72;
+  --primary: #1b1c20;
+  --on-primary: #ffffff;
+  --primary-wash: rgba(18, 19, 22, 0.04);
+  --spruce: #1f5c45;
+  --terracotta: #a63f1a;
+  --lake: #17606e;
+  --oxblood: #7a2330;
+  --on-accent: #ffffff;
+  --dither-ground: #eceae4;
+  --dither-ink: #a9a69e;
+  --dither-glow: #1b1c20;
+  --on-dither: #121316;
+  --glow-sand: #e8d7bf;
+  --glow-terracotta: #dd9572;
+  --glow-lake: #9dbfc5;
+  --success: #146c43;
+  --danger: #b42d1c;
+  --focus: #1b1c20;
+  --shadow-glass: inset 0 1px 0 0 rgba(255, 255, 255, 0.9), 0 1px 2px 0 rgba(13, 14, 18, 0.06), 0 16px 40px -20px rgba(13, 14, 18, 0.18);
+  --shadow-float: inset 0 1px 0 0 rgba(255, 255, 255, 0.95), 0 2px 6px 0 rgba(13, 14, 18, 0.08), 0 32px 64px -28px rgba(13, 14, 18, 0.28);
+  --shadow-press: inset 0 1px 0 0 rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(18, 19, 22, 0.2), 0 8px 20px -8px rgba(18, 19, 22, 0.35);
+}
+[data-theme="dark"] {
+  --canvas: #0b0b0d;
+  --canvas-raised: #141518;
+  --glass: rgba(24, 25, 29, 0.6);
+  --glass-strong: rgba(30, 31, 36, 0.85);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --glass-sheen: rgba(255, 255, 255, 0.06);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --ink: #f4f4f2;
+  --ink-muted: #a6a8ae;
+  --ink-subtle: #85878e;
+  --primary: #f4f4f2;
+  --on-primary: #121316;
+  --primary-wash: rgba(255, 255, 255, 0.05);
+  --spruce: #74c7a2;
+  --terracotta: #f08f68;
+  --lake: #6cc4d2;
+  --oxblood: #e9909c;
+  --on-accent: #121316;
+  --dither-ground: #08090a;
+  --dither-ink: #2c2d31;
+  --dither-glow: #ecebe7;
+  --on-dither: #f4f4f2;
+  --glow-sand: #3a2f25;
+  --glow-terracotta: #6e3420;
+  --glow-lake: #1b4952;
+  --success: #5fd49a;
+  --danger: #ff7a6b;
+  --focus: #f4f4f2;
+  --shadow-glass: inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  --shadow-float: inset 0 1px 0 0 rgba(255, 255, 255, 0.12), 0 2px 6px 0 rgba(0, 0, 0, 0.45), 0 32px 64px -24px rgba(0, 0, 0, 0.8);
+  --shadow-press: inset 0 1px 0 0 rgba(255, 255, 255, 0.6), 0 1px 2px 0 rgba(0, 0, 0, 0.4), 0 8px 20px -8px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  --blur-glass: 24px;
+  --blur-strong: 40px;
+  --blur-soft: 0.6px;
+  --font-serif: "Geist Serif", "Iowan Old Style", Georgia, serif;
+  --font-serif-alt: "Geist Serif Square", "Geist Serif", Georgia, serif;
+  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+  --font-pixel: "Geist Pixel", "Geist Mono", monospace;
+}
+@font-face { font-family: "Geist Serif"; src: url("fonts/GeistSerif-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Pixel"; src: url("fonts/GeistPixel-Square.woff2") format("woff2"); font-weight: 400; font-display: swap; }

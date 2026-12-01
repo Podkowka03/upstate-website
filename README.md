@@ -19,6 +19,7 @@ then visit http://localhost:8000.
 - `bundle.css`: component styles.
 - `tokens.css`: design tokens (colours for light and dark themes, spacing, radius, type families) and the font faces.
 - `fonts/`: Geist, Geist Mono, Geist Pixel and Geist Serif.
+- `assets/integrations/`: SVG logos of the tools Upstate connects to (HubSpot, Slack, Gmail, Salesforce and more), with a list in its README. Not used on the page yet.
 
 React 18.3.1 loads from cdnjs.
 
